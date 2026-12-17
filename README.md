@@ -76,12 +76,17 @@ java -cp out Main
 ### Using VS Code Terminal
 
 1. Open the `Bank-Management-System` folder in **Visual Studio Code**.
-2. Open the integrated terminal via **Terminal -> New Terminal** (or press `Ctrl + ``).
+2. Open the integrated terminal via **Terminal -> New Terminal**.
 3. Ensure the terminal is in the project root directory.
-4. Compile and run:
+4. Compile the source files:
 
 ```powershell
 javac -d out *.java
+```
+
+5. Run the application:
+
+```powershell
 java -cp out Main
 ```
 
@@ -100,8 +105,8 @@ java -cp out Main
 ```text
 ACCOUNT|1001|Alice Johnson|1550.25
 TX|DEPOSIT|1500.50|2026-12-15T10:50:53.811546900
-TX|DEPOSIT|250.00|2026-12-15T10:50:53.812791900
-TX|WITHDRAWAL|400.25|2026-12-15T10:50:53.812791900
+TX|DEPOSIT|250.00|2026-12-15T10:51:20.812791900
+TX|WITHDRAWAL|400.25|2026-12-15T10:52:10.812791900
 ```
 
 - **Special Character Safety**: Reserved characters in holder names (`%`, `|`, `\n`, `\r`) are escaped when writing and restored when reading so names containing symbols or `|` never break the record structure.
