@@ -13,7 +13,7 @@ A console-based Bank Account and Transaction Management System written in Core J
   - View account statements sorted from oldest to newest.
 - **Persistent File Storage (`accounts.txt`)**:
   - Automatically load saved accounts and transaction histories on startup.
-  - Automatically save accounts and transaction histories on normal exit (`6. Exit`).
+  - Automatically save accounts and transaction histories on normal exit (option `6`).
   - Safely escape special characters (such as `|` and `%`) in account holder names.
   - Handle missing or corrupted files gracefully without crashing or silently overwriting valid saved data.
 - **Robust Input Handling**: Gracefully handle blank names, invalid account numbers, invalid menu choices (`1-6`), and non-numeric inputs.
@@ -32,14 +32,11 @@ A console-based Bank Account and Transaction Management System written in Core J
 ```text
 Bank-Management-System/
 │
-├── src/
-│   ├── Transaction.java
-│   ├── Account.java
-│   ├── FileStorage.java
-│   ├── Bank.java
-│   └── Main.java
-│
-├── accounts.txt
+├── Account.java
+├── Bank.java
+├── Transaction.java
+├── FileStorage.java
+├── Main.java
 ├── README.md
 └── .gitignore
 ```
@@ -48,41 +45,45 @@ Bank-Management-System/
 
 - **Java Development Kit (JDK)** installed (JDK 8 or higher).
 - Verify installation in your terminal:
-  ```bash
-  javac -version
-  java -version
-  ```
+
+```bash
+javac -version
+java -version
+```
 
 ## How to Compile and Run
 
 ### Using Any Terminal (Command Prompt, PowerShell, Bash)
 
-1. Navigate to the project root directory (`Bank-Management-System`):
-   ```bash
-   cd Bank-Management-System
-   ```
+1. Navigate to the project root directory:
+
+```bash
+cd Bank-Management-System
+```
+
 2. Compile all Java source files into the `out` directory:
-   ```bash
-   javac -d out src/*.java
-   ```
-   *(On Windows PowerShell or Command Prompt, you can also list the files explicitly:)*
-   ```powershell
-   javac -d out src\Transaction.java src\Account.java src\FileStorage.java src\Bank.java src\Main.java
-   ```
+
+```bash
+javac -d out *.java
+```
+
 3. Run the application:
-   ```bash
-   java -cp out Main
-   ```
+
+```bash
+java -cp out Main
+```
 
 ### Using VS Code Terminal
 
 1. Open the `Bank-Management-System` folder in **Visual Studio Code**.
-2. Open the integrated terminal via **Terminal -> New Terminal** (or press `` Ctrl+` ``).
-3. Compile and run:
-   ```powershell
-   javac -d out src\Transaction.java src\Account.java src\FileStorage.java src\Bank.java src\Main.java
-   java -cp out Main
-   ```
+2. Open the integrated terminal via **Terminal -> New Terminal** (or press `Ctrl + ``).
+3. Ensure the terminal is in the project root directory.
+4. Compile and run:
+
+```powershell
+javac -d out *.java
+java -cp out Main
+```
 
 ## Transaction History
 
@@ -107,22 +108,26 @@ TX|WITHDRAWAL|400.25|2026-12-15T10:50:53.812791900
 - **Account Number Continuity**: On startup, `Bank.restoreAccounts(...)` preserves saved account numbers and updates `nextAccountNumber` to one past the highest loaded account number.
 - **Fault Tolerance**:
   - Missing `accounts.txt`: starts cleanly with an empty bank and creates the file when exiting normally.
-  - Corrupted lines: logs clear warnings, skips invalid records safely without crashing, and skips automatic overwrite on exit so existing saved data is never silently lost.
+  - Corrupted lines: logs clear warnings, skips invalid records safely without crashing, and skips automatic overwrite on exit so existing saved data is not silently lost.
 
 ## Testing Scenarios
 
-All Week 1 and Week 2 scenarios have been verified:
+The following Week 1 and Week 2 scenarios have been tested:
 
-1. **Create multiple accounts**: Created accounts `1001`, `1002`, and `1003` (including special characters in holder names).
+1. **Create multiple accounts**: Created multiple accounts and tested special characters in account holder names.
 2. **Deposit money successfully**: Deposited funds into multiple accounts and verified updated balances.
 3. **Withdraw money successfully**: Withdrew valid amounts and verified remaining balances.
 4. **Verify successful transactions in statements**: Checked that `DEPOSIT` and `WITHDRAWAL` entries with timestamps appear in `View Transaction Statement`.
-5. **Verify failed transactions are excluded**: Attempted negative/zero deposits, negative withdrawals, and overdrafts; confirmed none were recorded in statements.
+5. **Verify failed transactions are excluded**: Attempted invalid deposits, withdrawals, and overdrafts; confirmed failed transactions were not recorded in statements.
 6. **Verify chronological order**: Confirmed multiple transactions print from oldest to newest.
-7. **Verify per-account history isolation**: Confirmed each account displays only its own transactions (and an empty-state message when none exist).
+7. **Verify per-account history isolation**: Confirmed each account displays only its own transactions and an empty-state message when no transactions exist.
 8. **Exit and restart**: Exited via option `6`, confirmed `accounts.txt` was written, and restarted the application.
-9. **Verify restored accounts and balances**: Listed accounts after restart and verified original account numbers, names, and balances matched.
-10. **Verify restored transaction histories**: Viewed statements after restart and confirmed all prior transactions and timestamps were restored.
-12. **Verify missing `accounts.txt` handling**: Started with no `accounts.txt` file and verified a friendly startup message with zero crashes.
-13. **Verify corrupted file handling**: Tested corrupted/unknown lines, invalid numbers/timestamps, and duplicate account numbers; verified valid records loaded safely and `accounts.txt` was not silently overwritten on exit.
-14. **Verify all Week 1 features**: Verified blank-name rejection, invalid account lookup, invalid menu options (`1-6`), and non-numeric input handling.
+9. **Verify restored accounts and balances**: Listed accounts after restart and verified saved account information and balances.
+10. **Verify restored transaction histories**: Viewed statements after restart and confirmed previous transactions and timestamps were restored.
+11. **Verify missing `accounts.txt` handling**: Started with no `accounts.txt` file and verified a friendly startup message without a crash.
+12. **Verify corrupted file handling**: Tested unknown record formats and invalid account numbers; verified valid records loaded safely and the corrupted test file was not overwritten on exit.
+13. **Verify input validation**: Tested blank-name rejection, invalid account lookup, invalid menu options, and non-numeric input handling.
+
+---
+
+**Developed using Core Java | Week 1 & Week 2 Project**
