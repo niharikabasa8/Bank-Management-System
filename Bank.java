@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Manages a collection of bank accounts, account creation, lookup, and listing.
+ * Manages a collection of bank accounts, account creation, lookup, restoration, and listing.
  */
 public class Bank {
 
@@ -19,6 +19,34 @@ public class Bank {
     public Bank() {
         this.accounts = new ArrayList<>();
         this.nextAccountNumber = STARTING_ACCOUNT_NUMBER;
+    }
+
+    /**
+     * Restores previously saved accounts into the bank, preserving their account numbers
+     * and updating the next account number counter so new accounts remain unique.
+     *
+     * @param loadedAccounts list of accounts loaded from storage
+     */
+    public void restoreAccounts(List<Account> loadedAccounts) {
+        accounts.clear();
+        nextAccountNumber = STARTING_ACCOUNT_NUMBER;
+
+        if (loadedAccounts == null) {
+            return;
+        }
+
+        for (Account account : loadedAccounts) {
+            if (account == null) {
+                continue;
+            }
+            if (findAccount(account.getAccountNumber()) != null) {
+                continue;
+            }
+            accounts.add(account);
+            if (account.getAccountNumber() >= nextAccountNumber) {
+                nextAccountNumber = account.getAccountNumber() + 1;
+            }
+        }
     }
 
     /**
@@ -45,7 +73,7 @@ public class Bank {
      * @return the matching Account, or null if not found
      */
     public Account findAccount(int accountNumber) {
-        if (accountNumber < STARTING_ACCOUNT_NUMBER) {
+        if (accountNumber <= 0) {
             return null;
         }
 

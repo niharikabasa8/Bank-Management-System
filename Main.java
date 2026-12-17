@@ -1,3 +1,4 @@
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -5,8 +6,17 @@ import java.util.Scanner;
  */
 public class Main {
 
+    private static final String DATA_FILE_PATH = "accounts.txt";
+
     public static void main(String[] args) {
         Bank bank = new Bank();
+        FileStorage fileStorage = new FileStorage();
+
+        List<Account> loadedAccounts = fileStorage.loadAccounts(DATA_FILE_PATH);
+        bank.restoreAccounts(loadedAccounts);
+        if (!loadedAccounts.isEmpty()) {
+            System.out.println("Loaded " + loadedAccounts.size() + " account(s) from " + DATA_FILE_PATH + ".");
+        }
 
         try (Scanner scanner = new Scanner(System.in)) {
             boolean running = true;
@@ -33,11 +43,15 @@ public class Main {
                         bank.listAccounts();
                         break;
                     case 5:
+                        handleViewStatement(scanner, bank);
+                        break;
+                    case 6:
+                        saveOnExit(bank, fileStorage);
                         System.out.println("Thank you for using the Bank Management System. Goodbye!");
                         running = false;
                         break;
                     default:
-                        System.out.println("Invalid choice. Please select an option between 1 and 5.");
+                        System.out.println("Invalid choice. Please select an option between 1 and 6.");
                         break;
                 }
             }
@@ -52,8 +66,23 @@ public class Main {
         System.out.println("2. Deposit");
         System.out.println("3. Withdraw");
         System.out.println("4. List Accounts");
-        System.out.println("5. Exit");
+        System.out.println("5. View Transaction Statement");
+        System.out.println("6. Exit");
         System.out.print("\nEnter your choice: ");
+    }
+
+    private static void saveOnExit(Bank bank, FileStorage fileStorage) {
+        if (fileStorage.didLastLoadFail()) {
+            System.out.println(
+                    "Warning: Automatic save skipped because loading '" + DATA_FILE_PATH
+                            + "' failed earlier. Existing file data was preserved."
+            );
+            return;
+        }
+
+        if (fileStorage.saveAccounts(bank.getAccounts(), DATA_FILE_PATH)) {
+            System.out.println("Accounts and transaction history saved to " + DATA_FILE_PATH + ".");
+        }
     }
 
     private static void handleOpenAccount(Scanner scanner, Bank bank) {
@@ -100,6 +129,15 @@ public class Main {
         account.withdraw(amount);
     }
 
+    private static void handleViewStatement(Scanner scanner, Bank bank) {
+        Account account = promptForAccount(scanner, bank);
+        if (account == null) {
+            return;
+        }
+
+        account.printStatement();
+    }
+
     private static Account promptForAccount(Scanner scanner, Bank bank) {
         Integer accountNumber = readInt(scanner, "Enter account number: ");
         if (accountNumber == null) {
@@ -123,7 +161,7 @@ public class Main {
             try {
                 return Integer.parseInt(input);
             } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Please enter a numeric menu option (1-5).");
+                System.out.println("Invalid input. Please enter a numeric menu option (1-6).");
                 printMenu();
             }
         }
