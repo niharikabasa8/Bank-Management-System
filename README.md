@@ -1,22 +1,31 @@
 # Bank Management System
 
-A console-based Bank Account and Transaction Management System written in Core Java. It demonstrates Object-Oriented Programming (OOP) principles, `ArrayList` collection management, `Scanner`-driven console interaction, input validation, and exception handling.
+A console-based Bank Account and Transaction Management System written in Core Java. Built incrementally across Week 1 (core accounts and banking operations) and Week 2 (transaction history and persistent text-file storage), it demonstrates Object-Oriented Programming (OOP), Java Collections (`ArrayList`, `List`), `enum` types, `java.time.LocalDateTime`, `Scanner` console I/O, input validation, and file I/O exception handling.
 
 ## Features
 
 - **Open Bank Accounts**: Create new accounts with automatic, unique account numbers starting from `1001`.
-- **Deposit Funds**: Deposit positive amounts with balance updates formatted to two decimal places.
-- **Withdraw Funds**: Withdraw funds safely with validation against non-positive amounts and insufficient balance.
+- **Deposit & Withdraw Funds**: Validate positive transaction amounts, prevent overdrafts, and format balances to two decimal places.
 - **List All Accounts**: Display all registered accounts with their account number, holder name, and formatted balance.
-- **Robust Input Handling**: Gracefully handles empty holder names, invalid account numbers, invalid menu choices, and non-numeric inputs without crashing.
+- **Transaction History & Statements**:
+  - Automatically record `DEPOSIT` and `WITHDRAWAL` transactions with timestamps (`LocalDateTime.now()`).
+  - Exclude failed deposits and withdrawals from transaction history.
+  - View account statements sorted from oldest to newest.
+- **Persistent File Storage (`accounts.txt`)**:
+  - Automatically load saved accounts and transaction histories on startup.
+  - Automatically save accounts and transaction histories on normal exit (`6. Exit`).
+  - Safely escape special characters (such as `|` and `%`) in account holder names.
+  - Handle missing or corrupted files gracefully without crashing or silently overwriting valid saved data.
+- **Robust Input Handling**: Gracefully handle blank names, invalid account numbers, invalid menu choices (`1-6`), and non-numeric inputs.
 
 ## Technologies Used
 
 - **Core Java** (JDK 8 or higher; verified with JDK 25)
-- **Object-Oriented Programming (OOP)** (`Account`, `Bank`, `Main` separation of concerns)
-- **Java Collections Framework** (`List<Account>` and `ArrayList`)
-- **Console I/O** (`java.util.Scanner`)
-- **Exception Handling** (`IllegalArgumentException`, `NumberFormatException`)
+- **Object-Oriented Programming (OOP)** (`Transaction`, `Account`, `FileStorage`, `Bank`, `Main`)
+- **Java Collections Framework** (`List`, `ArrayList`, `Collections.unmodifiableList`)
+- **Date & Time API** (`java.time.LocalDateTime`, `java.time.format.DateTimeFormatter`)
+- **File I/O** (`BufferedReader`, `BufferedWriter`, `FileReader`, `FileWriter`, `IOException`)
+- **Console I/O & Exception Handling** (`Scanner`, `IllegalArgumentException`, `NumberFormatException`)
 
 ## Project Structure
 
@@ -24,10 +33,13 @@ A console-based Bank Account and Transaction Management System written in Core J
 Bank-Management-System/
 │
 ├── src/
+│   ├── Transaction.java
 │   ├── Account.java
+│   ├── FileStorage.java
 │   ├── Bank.java
 │   └── Main.java
 │
+├── accounts.txt
 ├── README.md
 └── .gitignore
 ```
@@ -49,13 +61,13 @@ Bank-Management-System/
    ```bash
    cd Bank-Management-System
    ```
-2. Compile the Java source files into an `out` directory:
+2. Compile all Java source files into the `out` directory:
    ```bash
    javac -d out src/*.java
    ```
-   *(On Windows PowerShell or Command Prompt, if wildcard expansion does not apply, list the files explicitly:)*
+   *(On Windows PowerShell or Command Prompt, you can also list the files explicitly:)*
    ```powershell
-   javac -d out src\Account.java src\Bank.java src\Main.java
+   javac -d out src\Transaction.java src\Account.java src\FileStorage.java src\Bank.java src\Main.java
    ```
 3. Run the application:
    ```bash
@@ -66,121 +78,51 @@ Bank-Management-System/
 
 1. Open the `Bank-Management-System` folder in **Visual Studio Code**.
 2. Open the integrated terminal via **Terminal -> New Terminal** (or press `` Ctrl+` ``).
-3. Ensure the terminal is in the `Bank-Management-System` directory.
-4. Compile and run:
+3. Compile and run:
    ```powershell
-   javac -d out src\Account.java src\Bank.java src\Main.java
+   javac -d out src\Transaction.java src\Account.java src\FileStorage.java src\Bank.java src\Main.java
    java -cp out Main
    ```
 
-## Sample Console Output
+## Transaction History
+
+- Every `Account` maintains an internal `List<Transaction>` initialized when the account is created or restored.
+- Each `Transaction` stores a `Transaction.Type` (`DEPOSIT` or `WITHDRAWAL`), a positive `amount`, and a `LocalDateTime` timestamp.
+- Only successful `deposit(...)` and `withdraw(...)` calls append a `Transaction` to the list; failed attempts never appear in statements.
+- Selecting **5. View Transaction Statement** prompts for an account number and calls `account.printStatement()`, displaying transactions in chronological order (oldest to newest), or a friendly message if no transactions exist.
+- `Account.getTransactions()` returns `Collections.unmodifiableList(...)` so callers cannot modify history externally.
+
+## File Storage (`accounts.txt`)
+
+`FileStorage` persists accounts and transactions in a readable line-based text format using `BufferedWriter`/`FileWriter` and `BufferedReader`/`FileReader`:
 
 ```text
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 1
-Enter account holder name: Alice Johnson
-Account created successfully!
-Account Number: 1001 | Holder Name: Alice Johnson | Balance: 0.00
-
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 1
-Enter account holder name: Bob Smith
-Account created successfully!
-Account Number: 1002 | Holder Name: Bob Smith | Balance: 0.00
-
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 4
-
-------------------------------------------------------------
-Account No.     Holder Name                       Balance
-------------------------------------------------------------
-1001            Alice Johnson                        0.00
-1002            Bob Smith                            0.00
-------------------------------------------------------------
-
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 2
-Enter account number: 1001
-Enter deposit amount: 1500.50
-Deposit of 1500.50 successful. Updated balance: 1500.50
-
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 3
-Enter account number: 1001
-Enter withdrawal amount: 400.25
-Withdrawal of 400.25 successful. Remaining balance: 1100.25
-
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 3
-Enter account number: 1001
-Enter withdrawal amount: 2000
-Withdrawal failed: Insufficient balance. Available balance: 1100.25
-
-BANK MANAGEMENT SYSTEM
-
-1. Open Account
-2. Deposit
-3. Withdraw
-4. List Accounts
-5. Exit
-
-Enter your choice: 5
-Thank you for using the Bank Management System. Goodbye!
+ACCOUNT|1001|Alice Johnson|1550.25
+TX|DEPOSIT|1500.50|2026-12-15T10:50:53.811546900
+TX|DEPOSIT|250.00|2026-12-15T10:50:53.812791900
+TX|WITHDRAWAL|400.25|2026-12-15T10:50:53.812791900
 ```
+
+- **Special Character Safety**: Reserved characters in holder names (`%`, `|`, `\n`, `\r`) are escaped when writing and restored when reading so names containing symbols or `|` never break the record structure.
+- **Account Number Continuity**: On startup, `Bank.restoreAccounts(...)` preserves saved account numbers and updates `nextAccountNumber` to one past the highest loaded account number.
+- **Fault Tolerance**:
+  - Missing `accounts.txt`: starts cleanly with an empty bank and creates the file when exiting normally.
+  - Corrupted lines: logs clear warnings, skips invalid records safely without crashing, and skips automatic overwrite on exit so existing saved data is never silently lost.
 
 ## Testing Scenarios
 
-All of the following scenarios have been verified:
+All Week 1 and Week 2 scenarios have been verified:
 
-1. **Create at least two bank accounts**: Verified creating accounts `1001` (`Alice Johnson`) and `1002` (`Bob Smith`), plus rejecting blank holder names.
-2. **Display all created accounts**: Verified listing accounts in a formatted table (and handling empty state before any account exists).
-3. **Deposit money successfully**: Verified depositing `1500.50` into account `1001` and `250.00` into account `1002`.
-4. **Withdraw money successfully**: Verified withdrawing `400.25` from account `1001`, leaving `1100.25`.
-5. **Attempt withdrawal exceeding available balance**: Verified attempting to withdraw `2000` from `1001` fails with an insufficient balance message.
-6. **Attempt negative deposit**: Verified depositing `-100` (and `0`) is rejected with a clear error message.
-7. **Attempt negative withdrawal**: Verified withdrawing `-50` is rejected with a clear error message.
-8. **Search for an invalid account number**: Verified looking up non-existent account numbers (`9999`, `100`) displays `"Account not found for account number: ..."`.
-9. **Enter an invalid menu option**: Verified both out-of-range numeric options (`9`) and non-numeric inputs (`abc`) are handled gracefully without crashing.
-10. **Exit the application successfully**: Verified selecting `5` prints a goodbye message and terminates cleanly with exit code `0`.
+1. **Create multiple accounts**: Created accounts `1001`, `1002`, and `1003` (including special characters in holder names).
+2. **Deposit money successfully**: Deposited funds into multiple accounts and verified updated balances.
+3. **Withdraw money successfully**: Withdrew valid amounts and verified remaining balances.
+4. **Verify successful transactions in statements**: Checked that `DEPOSIT` and `WITHDRAWAL` entries with timestamps appear in `View Transaction Statement`.
+5. **Verify failed transactions are excluded**: Attempted negative/zero deposits, negative withdrawals, and overdrafts; confirmed none were recorded in statements.
+6. **Verify chronological order**: Confirmed multiple transactions print from oldest to newest.
+7. **Verify per-account history isolation**: Confirmed each account displays only its own transactions (and an empty-state message when none exist).
+8. **Exit and restart**: Exited via option `6`, confirmed `accounts.txt` was written, and restarted the application.
+9. **Verify restored accounts and balances**: Listed accounts after restart and verified original account numbers, names, and balances matched.
+10. **Verify restored transaction histories**: Viewed statements after restart and confirmed all prior transactions and timestamps were restored.
+12. **Verify missing `accounts.txt` handling**: Started with no `accounts.txt` file and verified a friendly startup message with zero crashes.
+13. **Verify corrupted file handling**: Tested corrupted/unknown lines, invalid numbers/timestamps, and duplicate account numbers; verified valid records loaded safely and `accounts.txt` was not silently overwritten on exit.
+14. **Verify all Week 1 features**: Verified blank-name rejection, invalid account lookup, invalid menu options (`1-6`), and non-numeric input handling.
